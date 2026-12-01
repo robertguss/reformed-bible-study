@@ -34,14 +34,14 @@ export const TRANSLATION_SOURCES: ReadonlyArray<TranslationSource> = [
   {
     resourceId: "bsb",
     url: "https://bereanbible.com/bsb_usj.zip",
-    sha256: "062785c0621e0976e7bf3d5a0c32d3d38c5e9d8f71215217c5d33be03bdfaede",
+    sha256: "f7b2cb30d4cc527532252a2b527eb41de57487d37d4d00a737c9226879e2621f",
     format: "usj",
     exact: false,
   },
   {
     resourceId: "web",
     url: "https://ebible.org/Scriptures/engwebp_usfm.zip",
-    sha256: "a93df5571009fed56f77e3ac1d3ce71c9a3a3df1486f7570cc7a8f823192fdba",
+    sha256: "a78b49d0faf717d128ff95ed89c237722197eaf70ba4f0c169d708795a43964d",
     format: "usfm",
     exact: false,
     remap: WEB_DOXOLOGY_REMAP,
@@ -49,7 +49,7 @@ export const TRANSLATION_SOURCES: ReadonlyArray<TranslationSource> = [
   {
     resourceId: "kjv",
     url: "https://ebible.org/Scriptures/eng-kjv2006_usfm.zip",
-    sha256: "069646cd8722f6d57750d3b35d378181f9446dc3abeb81a554fd51b57c928689",
+    sha256: "b6faa67117ccaba49df9e7df224a553f11758ae7c5d58f0f7979e2b73ac4480b",
     format: "usfm",
     exact: true,
   },
@@ -64,7 +64,7 @@ export const TRANSLATION_SOURCES: ReadonlyArray<TranslationSource> = [
 
 export const CROSS_REFERENCE_SOURCE: SourceSpec = {
   url: "https://a.openbible.info/data/cross-references.zip",
-  sha256: "24f07bcd61280f9dc0c5a451151fc9c9d0d2e45fe0cf3c903b5db4ca6b878878",
+  sha256: "bae14b4b409c00551173115e44c0376611739849a74f3837517a7792ec7141d9",
 }
 
 export class VersificationMismatch extends Schema.TaggedError<
@@ -114,7 +114,16 @@ export const reconcileChapter = (
       )
     }
   }
-  return { chapter: { resourceId, book, chapter, headings, verses }, problems }
+  const blocks = source.blocks
+    .filter((b) => b.chapter === chapter)
+    .map(({ verse, at, style }) => ({ verse, at, style }))
+    .sort((a, b) => a.verse - b.verse || a.at - b.at)
+  for (const { verse, at } of blocks) {
+    const text = texts.get(verse) ?? ""
+    if (at >= text.length || (at > 0 && text[at - 1] !== " "))
+      problems.push(`${book}.${chapter}.${verse} has a block that starts off a word at ${at}`)
+  }
+  return { chapter: { resourceId, book, chapter, headings, verses, blocks }, problems }
 }
 
 const remapKey = (
@@ -148,6 +157,10 @@ export const reconcileBook = (
       const { chapter, verse } = remapKey(options.remap, book, h.chapter, h.beforeVerse)
       return { ...h, chapter, beforeVerse: verse }
     }),
+    blocks: source.blocks.map((b) => ({
+      ...b,
+      ...remapKey(options.remap, book, b.chapter, b.verse),
+    })),
   }
   const problems: Array<string> = []
   const present = new Set(mapped.verses.map((v) => v.chapter))

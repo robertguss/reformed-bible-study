@@ -13,9 +13,18 @@ export interface SourceHeading {
   readonly text: string
 }
 
+/** A paragraph or poetry line of the source that starts at character `at` of a verse's text. */
+export interface SourceBlock {
+  readonly chapter: number
+  readonly verse: number
+  readonly at: number
+  readonly style: string
+}
+
 export interface SourceBook {
   readonly code: string
   readonly verses: ReadonlyArray<SourceVerse>
+  readonly blocks: ReadonlyArray<SourceBlock>
   readonly headings: ReadonlyArray<SourceHeading>
   readonly unplacedHeadings: ReadonlyArray<{ readonly chapter: number; readonly text: string }>
 }
@@ -122,6 +131,7 @@ const TEXT_PARAGRAPHS = [
   "li",
   "li1",
   "li2",
+  "lf",
   "b",
 ]
 // The ASV marks the acrostic letters of Psalm 119 as centered poetry (qc) rather than qa.
@@ -178,13 +188,24 @@ const MARKER_PATTERN = /\\(\+?)([a-z][a-z0-9]*)(\*|[ \t]|\r?\n)?/g
 
 export const normalizeSpace = (text: string): string => text.replace(/\s+/g, " ").trim()
 
+/** The Berean Standard Bible leaves a space inside some added-word spans, ahead of the punctuation that follows. */
+const verseText = (parts: ReadonlyArray<string>): string =>
+  normalizeSpace(parts.join("")).replace(/ ([.,;:?!])/g, "$1")
+
+/** A blank line of the source, recorded as a block of its own ahead of the line that follows it. */
+export const BLANK_LINE = "b"
+
 export class BookBuilder {
   private chapter = 0
   private verse: { chapter: number; verse: number; parts: Array<string> } | undefined
   private role: ParagraphRole = "skip"
+  private style = ""
+  private opened = true
+  private blank = false
   private heading: Array<string> = []
   private pending: Array<string> = []
   private readonly verses: Array<{ chapter: number; verse: number; parts: Array<string> }> = []
+  private readonly blocks: Array<SourceBlock> = []
   private readonly headings: Array<SourceHeading> = []
   private readonly unplaced: Array<{ chapter: number; text: string }> = []
 
@@ -214,12 +235,30 @@ export class BookBuilder {
     this.chapter = chapter
     this.verse = undefined
     this.role = "skip"
+    this.opened = true
+    this.blank = false
   }
 
-  startParagraph(role: ParagraphRole): void {
+  startParagraph(role: ParagraphRole, style: string): void {
     this.endParagraph()
     this.role = role
+    this.style = style
+    this.opened = false
+    if (style === BLANK_LINE) this.blank = true
     if (role === "text") this.verse?.parts.push(" ")
+  }
+
+  private openBlock(verse: { chapter: number; verse: number; parts: Array<string> }): void {
+    const before = verseText(verse.parts)
+    const place = {
+      chapter: verse.chapter,
+      verse: verse.verse,
+      at: before === "" ? 0 : before.length + 1,
+    }
+    if (this.blank) this.blocks.push({ ...place, style: BLANK_LINE })
+    this.blocks.push({ ...place, style: this.style })
+    this.blank = false
+    this.opened = true
   }
 
   startVerse(verse: number): void {
@@ -236,8 +275,10 @@ export class BookBuilder {
   text(text: string): Effect.Effect<void, SourceFormatError> {
     if (this.role === "heading") this.heading.push(text)
     else if (this.role === "text") {
-      if (this.verse !== undefined) this.verse.parts.push(text)
-      else if (text.trim() !== "") {
+      if (this.verse !== undefined) {
+        if (!this.opened && text.trim() !== "") this.openBlock(this.verse)
+        this.verse.parts.push(text)
+      } else if (text.trim() !== "") {
         return Effect.fail(
           new SourceFormatError({
             source: this.source,
@@ -257,8 +298,9 @@ export class BookBuilder {
       verses: this.verses.map(({ chapter, verse, parts }) => ({
         chapter,
         verse,
-        text: normalizeSpace(parts.join("")),
+        text: verseText(parts),
       })),
+      blocks: this.blocks,
       headings: this.headings,
       unplacedHeadings: this.unplaced,
     }
@@ -318,7 +360,7 @@ export const parseUsfm = (usfm: string): Effect.Effect<SourceBook, SourceFormatE
       const role = PARAGRAPH_ROLES.get(marker)
       if (role === undefined)
         return yield* formatError("usfm", `${code}: unknown marker \\${marker}`)
-      builder.startParagraph(role)
+      builder.startParagraph(role, marker)
     }
     yield* emit(text.slice(cursor))
     return builder.finish()

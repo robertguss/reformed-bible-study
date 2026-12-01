@@ -3,15 +3,15 @@
   "kind": "translation",
   "title": "Berean Standard Bible",
   "creator": "Berean Bible Translation Committee",
-  "edition": "Berean Standard Bible, USJ book files from bereanbible.com (bsb_usj.zip), retrieved 2026-11-03",
+  "edition": "Berean Standard Bible, USJ book files from bereanbible.com (bsb_usj.zip), retrieved 2026-12-01",
   "language": "en",
   "source": {
     "url": "https://berean.bible/downloads.htm",
-    "retrievedAt": "2026-11-03",
+    "retrievedAt": "2026-12-01",
     "files": [
       {
         "url": "https://bereanbible.com/bsb_usj.zip",
-        "sha256": "062785c0621e0976e7bf3d5a0c32d3d38c5e9d8f71215217c5d33be03bdfaede"
+        "sha256": "f7b2cb30d4cc527532252a2b527eb41de57487d37d4d00a737c9226879e2621f"
       }
     ]
   },
@@ -31,7 +31,7 @@
   "attribution": {
     "text": "The Holy Bible, Berean Standard Bible, BSB is produced in cooperation with Bible Hub, Discovery Bible, OpenBible.com, and the Berean Bible Translation Committee. This text of God's Word has been dedicated to the public domain."
   },
-  "modifications": "Converted from USJ to plain text, one entry per verse in KJV verse numbering. The words of the text are unaltered, so the Berean name is kept; the publisher asks that altered text not use it. Footnotes and parallel-passage reference lines are omitted for now, and section headings are kept. Verses the BSB does not include, such as Romans 16:24, are marked as not in this translation.",
+  "modifications": "Converted from USJ to plain text, one entry per verse in KJV verse numbering. The words of the text are unaltered, so the Berean name is kept; the publisher asks that altered text not use it. Footnotes and parallel-passage reference lines are omitted for now, and section headings are kept. The place where each paragraph and line of poetry starts is recorded. A space the source leaves before a full stop, comma or similar mark is closed up. Verses the BSB does not include, such as Romans 16:24, are marked as not in this translation.",
   "surfaces": ["web", "api", "mcp", "dataset"],
   "status": {
     "state": "active"

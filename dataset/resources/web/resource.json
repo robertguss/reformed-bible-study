@@ -3,15 +3,15 @@
   "kind": "translation",
   "title": "World English Bible",
   "creator": "World English Bible volunteers, published by eBible.org",
-  "edition": "World English Bible, 2020 stable text edition, protocanon only (eBible.org engwebp USFM, source files dated 2026-10-30)",
+  "edition": "World English Bible, 2020 stable text edition, protocanon only (eBible.org engwebp USFM, source files dated 2026-11-24)",
   "language": "en",
   "source": {
     "url": "https://ebible.org/find/details.php?id=engwebp",
-    "retrievedAt": "2026-11-03",
+    "retrievedAt": "2026-12-01",
     "files": [
       {
         "url": "https://ebible.org/Scriptures/engwebp_usfm.zip",
-        "sha256": "a93df5571009fed56f77e3ac1d3ce71c9a3a3df1486f7570cc7a8f823192fdba"
+        "sha256": "a78b49d0faf717d128ff95ed89c237722197eaf70ba4f0c169d708795a43964d"
       }
     ]
   },
@@ -31,7 +31,7 @@
   "attribution": {
     "text": "World English Bible, public domain. \"World English Bible\" is a trademark of eBible.org."
   },
-  "modifications": "Converted from USFM to plain text, one entry per verse in KJV verse numbering. The words of the text are unaltered. Strong's numbers, footnotes and cross-reference notes are removed, and headings are kept. Romans 14:24-26, which this edition prints after Romans 14:23, is stored at Romans 16:25-27 where the KJV numbers it. Verses this edition leaves to footnotes, such as Luke 17:36, are marked as not in this translation.",
+  "modifications": "Converted from USFM to plain text, one entry per verse in KJV verse numbering. The words of the text are unaltered. Strong's numbers, footnotes and cross-reference notes are removed, and headings are kept. The place where each paragraph and line of poetry starts is recorded. Romans 14:24-26, which this edition prints after Romans 14:23, is stored at Romans 16:25-27 where the KJV numbers it. Verses this edition leaves to footnotes, such as Luke 17:36, are marked as not in this translation.",
   "surfaces": ["web", "api", "mcp", "dataset"],
   "status": {
     "state": "active"

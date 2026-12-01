@@ -77,7 +77,7 @@ export const parseUsj = (json: string): Effect.Effect<SourceBook, SourceFormatEr
       const role = node.type === "para" ? PARAGRAPH_ROLES.get(String(node.marker)) : undefined
       if (role === undefined)
         return yield* fail(`${code}: unknown ${String(node.type)} ${String(node.marker)}`)
-      builder.startParagraph(role)
+      builder.startParagraph(role, String(node.marker))
       if (role !== "skip") yield* walk(node.content ?? [])
     }
     return builder.finish()

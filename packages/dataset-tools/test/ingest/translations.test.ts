@@ -87,7 +87,7 @@ describe("reconciling translations with KJV numbering", () => {
         verses.push({ chapter, verse, text: `${book} ${chapter}:${verse}` })
       }
     }
-    return { code, verses, headings: [], unplacedHeadings: [] }
+    return { code, verses, blocks: [], headings: [], unplacedHeadings: [] }
   }
 
   it("moves the WEB doxology only in Romans, leaving other books' verses in place", () => {
@@ -112,7 +112,13 @@ describe("reconciling translations with KJV numbering", () => {
       }
     }
     for (const verse of [24, 25, 26]) verses.push({ chapter: 14, verse, text: `WEB 14:${verse}` })
-    const web: SourceBook = { code: "ROM", verses, headings: [], unplacedHeadings: [] }
+    const web: SourceBook = {
+      code: "ROM",
+      verses,
+      blocks: [{ chapter: 14, verse: 24, at: 0, style: "p" }],
+      headings: [],
+      unplacedHeadings: [],
+    }
 
     const unmapped = reconcileBook("web", "Rom", web, { exact: false })
     expect(unmapped.problems).toContain("Rom.14.24 is outside KJV versification")
@@ -126,7 +132,33 @@ describe("reconciling translations with KJV numbering", () => {
       { verse: 27, text: [{ text: "WEB 14:26" }] },
     ])
     expect(mapped.chapters.find((c) => c.chapter === 14)?.verses).toHaveLength(23)
+    expect(romans16?.blocks).toEqual([{ verse: 25, at: 0, style: "p" }])
   })
+
+  it.effect("keeps each paragraph start and refuses one that does not begin a word", () =>
+    Effect.gen(function* () {
+      const bsb = yield* parseUsj(fixture("bsb-ROM-excerpt.usj"))
+      const romans16 = reconcileChapter("bsb", "Rom", 16, bsb, { exact: false })
+      expect(romans16.problems).toEqual([])
+      expect(romans16.chapter.blocks?.slice(0, 3)).toEqual([
+        { verse: 1, at: 0, style: "p" },
+        { verse: 3, at: 0, style: "p" },
+        { verse: 5, at: 49, style: "p" },
+      ])
+      const verse5 = romans16.chapter.verses.find((v) => v.verse === 5)
+      expect(verse5 !== undefined && "text" in verse5 && verse5.text[0]?.text.slice(49, 54)).toBe(
+        "Greet",
+      )
+
+      const shifted: SourceBook = {
+        ...bsb,
+        blocks: [{ chapter: 16, verse: 5, at: 50, style: "p" }],
+      }
+      expect(reconcileChapter("bsb", "Rom", 16, shifted, { exact: false }).problems).toEqual([
+        "Rom.16.5 has a block that starts off a word at 50",
+      ])
+    }),
+  )
 })
 
 describe("translation ingest", () => {

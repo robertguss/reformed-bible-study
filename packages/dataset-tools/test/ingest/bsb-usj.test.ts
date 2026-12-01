@@ -47,4 +47,54 @@ describe("BSB USJ parser", () => {
       expect(text(3, 2)).toBe("Many say of me, “God will not deliver him.” Selah")
     }),
   )
+
+  it.effect("records where the psalm title, a blank line and each poetry line start", () =>
+    Effect.gen(function* () {
+      const book = yield* parseUsj(fixture("bsb-PSA-3.usj"))
+      expect(book.blocks.slice(0, 7)).toEqual([
+        { chapter: 3, verse: 1, at: 0, style: "d" },
+        { chapter: 3, verse: 1, at: 53, style: "b" },
+        { chapter: 3, verse: 1, at: 53, style: "q1" },
+        { chapter: 3, verse: 1, at: 89, style: "q2" },
+        { chapter: 3, verse: 2, at: 0, style: "q1" },
+        { chapter: 3, verse: 2, at: 16, style: "q2" },
+        { chapter: 3, verse: 2, at: 44, style: "qr" },
+      ])
+      expect(verseText(book.verses)(3, 1)?.slice(53, 60)).toBe("O LORD,")
+    }),
+  )
+
+  it.effect("closes up the space the publisher leaves before punctuation", () =>
+    Effect.gen(function* () {
+      const book = yield* parseUsj(
+        JSON.stringify({
+          type: "USJ",
+          content: [
+            { type: "book", code: "1CO" },
+            { type: "chapter", number: "3" },
+            {
+              type: "para",
+              marker: "p",
+              content: [
+                { type: "verse", number: "5" },
+                "as the Lord has assigned to each ",
+                { type: "char", marker: "add", content: ["his role "] },
+                ". ",
+              ],
+            },
+            {
+              type: "para",
+              marker: "lf",
+              content: [{ type: "verse", number: "6" }, "I planted"],
+            },
+          ],
+        }),
+      )
+      expect(verseText(book.verses)(3, 5)).toBe("as the Lord has assigned to each his role.")
+      expect(book.blocks).toEqual([
+        { chapter: 3, verse: 5, at: 0, style: "p" },
+        { chapter: 3, verse: 6, at: 0, style: "lf" },
+      ])
+    }),
+  )
 })

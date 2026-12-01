@@ -8,11 +8,11 @@
   "language": "en",
   "source": {
     "url": "https://www.crosswire.org/sword/modules/ModInfo.jsp?modName=JFB",
-    "retrievedAt": "2026-11-04",
+    "retrievedAt": "2026-12-01",
     "files": [
       {
         "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/JFB.zip",
-        "sha256": "78eae01d4e4cea96aec496b4d4f149b582d6d7316c56c0b1f9ef07f8f784b2a6"
+        "sha256": "f1e31fdf3281d7e69956341c8a3aa28f65dca77deb6853038f27c3a8e1085d9e"
       }
     ]
   },
