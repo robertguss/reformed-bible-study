@@ -46,16 +46,31 @@ export const correctTranslations = (
     )
     const target = current[position]
     if (target === undefined) continue
-    let applied = false
+    let found = -1
     const verses = target.verses.map((v) => {
       if (v.verse !== verse || !("text" in v)) return v
       const text = replaceInRuns(v.text, correction.find, correction.replace)
       if (text === undefined) return v
-      applied = true
+      found = v.text
+        .map((run) => run.text)
+        .join("")
+        .indexOf(correction.find)
       return { ...v, text }
     })
-    if (!applied) return Result.fail(describe(correction))
-    current = current.map((c, i) => (i === position ? { ...target, verses } : c))
+    if (found === -1) return Result.fail(describe(correction))
+    const grown = correction.replace.length - correction.find.length
+    const corrected = {
+      ...target,
+      verses,
+      ...(target.blocks === undefined
+        ? {}
+        : {
+            blocks: target.blocks.map((b) =>
+              b.verse === verse && b.at > found ? { ...b, at: b.at + grown } : b,
+            ),
+          }),
+    }
+    current = current.map((c, i) => (i === position ? corrected : c))
   }
   return Result.succeed(current)
 }

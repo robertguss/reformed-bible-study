@@ -102,4 +102,17 @@ describe("USFM parser", () => {
       expect(book.unplacedHeadings).toEqual([])
     }),
   )
+
+  it.effect("records where each poetry line of a psalm starts", () =>
+    Effect.gen(function* () {
+      const book = yield* parseUsfm(fixture("web-PSA-1-excerpt.usfm"))
+      expect(book.blocks).toEqual([
+        { chapter: 1, verse: 1, at: 0, style: "q1" },
+        { chapter: 1, verse: 1, at: 66, style: "q2" },
+        { chapter: 1, verse: 1, at: 100, style: "q2" },
+        { chapter: 1, verse: 2, at: 0, style: "q1" },
+        { chapter: 1, verse: 2, at: 38, style: "q2" },
+      ])
+    }),
+  )
 })

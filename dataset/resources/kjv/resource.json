@@ -3,15 +3,15 @@
   "kind": "translation",
   "title": "King James Version",
   "creator": "Translators of the Authorized Version of 1611",
-  "edition": "King James Version, standardized 1769 text, protocanon only (eBible.org eng-kjv2006 USFM, source files dated 2026-09-26)",
+  "edition": "King James Version, standardized 1769 text, protocanon only (eBible.org eng-kjv2006 USFM, source files dated 2026-11-14)",
   "language": "en",
   "source": {
     "url": "https://ebible.org/find/details.php?id=eng-kjv2006",
-    "retrievedAt": "2026-11-03",
+    "retrievedAt": "2026-12-01",
     "files": [
       {
         "url": "https://ebible.org/Scriptures/eng-kjv2006_usfm.zip",
-        "sha256": "069646cd8722f6d57750d3b35d378181f9446dc3abeb81a554fd51b57c928689"
+        "sha256": "b6faa67117ccaba49df9e7df224a553f11758ae7c5d58f0f7979e2b73ac4480b"
       }
     ]
   },
@@ -31,7 +31,7 @@
   "attribution": {
     "text": "King James Version (Authorized Version), 1769 standard text. Public domain outside the United Kingdom. In the United Kingdom the text is under Crown copyright by letters patent, and printing it there needs permission."
   },
-  "modifications": "Converted from USFM to plain text, one entry per verse. Strong's numbers, footnotes and the italic markup for the translators' supplied words are removed; the supplied words themselves are kept. The epistle subscriptions printed after the last verse of some books are omitted.",
+  "modifications": "Converted from USFM to plain text, one entry per verse. Strong's numbers, footnotes and the italic markup for the translators' supplied words are removed; the supplied words themselves are kept. The place where each paragraph and line of poetry starts is recorded. The epistle subscriptions printed after the last verse of some books are omitted.",
   "surfaces": ["web", "api", "mcp", "dataset"],
   "status": {
     "state": "active"

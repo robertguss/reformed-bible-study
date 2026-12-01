@@ -3,15 +3,15 @@
   "kind": "cross-references",
   "title": "Bible Cross References",
   "creator": "OpenBible.info",
-  "edition": "OpenBible.info cross-reference data dated 2026-11-02 (cross-references.zip)",
+  "edition": "OpenBible.info cross-reference data dated 2026-11-30 (cross-references.zip)",
   "language": "en",
   "source": {
     "url": "https://www.openbible.info/labs/cross-references/",
-    "retrievedAt": "2026-11-03",
+    "retrievedAt": "2026-12-01",
     "files": [
       {
         "url": "https://a.openbible.info/data/cross-references.zip",
-        "sha256": "24f07bcd61280f9dc0c5a451151fc9c9d0d2e45fe0cf3c903b5db4ca6b878878"
+        "sha256": "bae14b4b409c00551173115e44c0376611739849a74f3837517a7792ec7141d9"
       }
     ]
   },

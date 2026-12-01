@@ -16,13 +16,25 @@ export const TranslationVerse = Schema.Union([
 ])
 export type TranslationVerse = typeof TranslationVerse.Type
 
-/** One chapter of one translation, in KJV verse numbering. */
+/**
+ * Where a paragraph or poetry line of the printed text starts: at character `at` of the verse's
+ * text, counted as a JavaScript string index. `style` is the source's USFM paragraph marker, such
+ * as `p`, `q1`, `q2` or `d`; `b` is a blank line ahead of the block that follows it.
+ */
+const TranslationBlock = Schema.Struct({
+  verse: PositiveInt,
+  at: Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)),
+  style: Schema.String,
+})
+
+/** One chapter of one translation, in KJV verse numbering. `blocks` is in reading order. */
 export const TranslationChapter = Schema.Struct({
   resourceId: ResourceId,
   book: Book,
   chapter: PositiveInt,
   headings: Schema.Array(Schema.Struct({ beforeVerse: PositiveInt, text: Schema.String })),
   verses: Schema.Array(TranslationVerse),
+  blocks: Schema.optionalKey(Schema.Array(TranslationBlock)),
 })
 export type TranslationChapter = typeof TranslationChapter.Type
 

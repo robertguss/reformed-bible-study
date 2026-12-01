@@ -311,6 +311,42 @@ describe("release builder", () => {
     }),
   )
 
+  it.effect("moves the paragraph starts that follow a correction in the same verse", () =>
+    Effect.gen(function* () {
+      const release = yield* build({
+        translations: [
+          {
+            resourceId: "bsb",
+            book: "Rom",
+            chapter: 8,
+            headings: [],
+            verses: [{ verse: 29, text: [{ text: "For those God foreknew He also predestined" }] }],
+            blocks: [
+              { verse: 29, at: 0, style: "q1" },
+              { verse: 29, at: 23, style: "q2" },
+            ],
+          },
+        ],
+        corrections: [
+          {
+            resourceId: "bsb",
+            ref: "Rom.8.29",
+            find: "foreknew",
+            replace: "foreknew,",
+            reason: "Restore comma",
+          },
+        ],
+      })
+      const text = release.files.get(shardPaths.text("bsb", "Rom", 8)) as {
+        payload: { blocks: ReadonlyArray<unknown> }
+      }
+      expect(text.payload.blocks).toEqual([
+        { verse: 29, at: 0, style: "q1" },
+        { verse: 29, at: 24, style: "q2" },
+      ])
+    }),
+  )
+
   it.effect("fails when a correction no longer matches its text", () =>
     Effect.gen(function* () {
       const error = yield* Effect.flip(
